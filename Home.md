@@ -126,23 +126,23 @@ $scope.add = function() {
 这样就可以把数组的内容展示到界面上了。数组中的数据产生变化时，也能够实时更新到界面上来。
  
 有时候，我们会遇到数组里有重复元素的情况，这时候，ng-repeat代码不能起作用，原因是Angular默认需要在数组中使用唯一索引，那假如我们的数据确实如此，怎么办呢？可以指定它使用序号作索引，就像这样：
-```
+```js
 $scope.arr2 = [1, 1, 3];
 ```
-```
+```html
 <ul>
     <li ng-repeat="item in arr2 track by $index">{{item}}</li>
 </ul>
 ```
 也可以把多维数组用多层循环的方式迭代出来：
-```
+```js
 $scope.arr3 = [
     [11, 12, 13],
     [21, 22, 23],
     [31, 32, 33]
 ];
 ```
-```
+```html
 <ul>
     <li ng-repeat="childArr in arr3 track by $index">
         {{$index}}
@@ -153,7 +153,7 @@ $scope.arr3 = [
 </ul>
 ```
 如果是数组中的元素是对象结构，也不难，我们用个表格来展示这个数组：
-```
+```js
 $scope.arr4 = [{
     name: "Tom",
     age: 5
@@ -162,7 +162,7 @@ $scope.arr4 = [{
     age: 2
 }];
 ```
-```
+```html
 <table class="table table-bordered">
     <thead>
     <tr>
@@ -179,14 +179,14 @@ $scope.arr4 = [{
 </table>
 ```
 有时候我们想遍历对象的属性，也可以使用ng-repeat指令：
-```
+```js
 $scope.obj = {
     a: 1,
     b: 2,
     c: 3
 };
 ```
-```
+```html
 <ul>
     <li ng-repeat="(key, value) in obj">{{key}}: {{value}}</li>
 </ul>
@@ -198,7 +198,7 @@ $scope.obj = {
 有时候，我们不是直接把数据绑定到界面上，而是先要赋值到其他变量上，或者针对数据的变更，作出一些逻辑的处理，这个时候就需要使用监控。
  
 最基本的监控很简单：
-```
+```js
 $scope.a = 1;
  
 $scope.$watch("a", function(newValue, oldValue) {
@@ -212,7 +212,7 @@ $scope.changeA = function() {
 对作用域上的变量添加监控之后，就可以在变更时得到通知了。如果说新赋值的变量跟原先的相同，这个监控就不会被执行。比如说刚才例子中，继续对a赋值为1，不会进入监控函数。
  
 以上这种方式可以监控到最直接的赋值，包括各种基本类型，以及复杂类型的引用赋值，比如说下面这个数组被重新赋值了，就可以被监控到：
-```
+```js
 $scope.arr = [0];
  
 $scope.$watch("arr", function(newValue) {
@@ -224,7 +224,7 @@ $scope.changeArr = function() {
 };
 ```
 但这种监控方式只能处理引用相等的判断，对于一些更复杂的监控，需要更细致的处理。比如说，我们有可能需要监控一个数组，但并非监控它的整体赋值，而是监控其元素的变更：
-```
+```js
 $scope.$watch("arr", function(newValue) {
     alert("deep:" + newValue.join(","));
 }, true);
@@ -240,7 +240,7 @@ $scope.addItem = function() {
 刚才我们提到的例子，都是跟数据同步、数据展示相关，但数据绑定的功能是很强大的，其应用场景取决于我们的想象力。
  
 不知道大家有没有遇到过这样的场景，有一个数据列表，点中其中某条，这条就改变样式变成加亮，如果用传统的方式，可能要添加一些事件，然后在其中作一些处理，但使用数据绑定，能够大幅简化代码：
-```
+```js
 function ListCtrl($scope) {
     $scope.items = [];
  
@@ -257,7 +257,7 @@ function ListCtrl($scope) {
     };
 }
 ```
-```
+```html
 <ul class="list-group" ng-controller="ListCtrl">
     <li ng-repeat="item in items" ng-class="{true:'list-group-item active', false: 'list-group-item'}[item==selectedItem]" ng-click="select(item)">
         {{item.title}}
@@ -267,7 +267,7 @@ function ListCtrl($scope) {
 在本例中，我们使用了一个循环来迭代数组中的元素，并且使用一个变量selectedItem用于标识选中项，然后关键点在于这个ng-class的表达式，它能够根据当前项是否为选中项，作出一个判断，生成对应的样式名。这是绑定的一个典型应用了，基于它，能把一些之前需要依赖于某些控件的功能用特别简单的方式做出来。
  
 除了使用ng-class，还可以使用ng-style来对样式作更细致的控制，比如：
-```
+```html
 <input type="number" ng-model="x" ng-init="x=12"/>
 <div ng-style="{'font-size': x+'pt'}">
     测试字体大小
@@ -280,14 +280,14 @@ function ListCtrl($scope) {
 利用数据绑定，我们可以很容易实现原有的一些显示隐藏功能。比如说，当列表项有选中的时候，某些按钮出现，当什么都没选的时候，不出现这些按钮。
  
 主要的代码部分还是借用上面那个列表，只添加一些相关的东西：
-```
+```html
 <button ng-show="selectedItem">有选中项的时候可以点我</button>
 <button ng-hide="selectedItem">没有选中项的时候可以点我</button>
 ```
 把这个代码放在刚才的列表旁边，位于同一个controller下，点击列表元素，就能看到绑定状态了。
  
 有时候，我们也想控制按钮的可点击状态，比如刚才的例子，那两个按钮直接显示隐藏，太突兀了，我们来把它们改成启用和禁用。
-```
+```html
 <button ng-disabled="!selectedItem">有选中项的时候可以点我</button>
 <button ng-disabled="selectedItem">没有选中项的时候可以点我</button>
 ```
@@ -298,7 +298,7 @@ function ListCtrl($scope) {
 除了使用ng-show和ng-hide来控制元素的显示隐藏，还可以使用ng-if，但这个的含义与实现机制都大为不同。所谓的show和hide，意味着DOM元素已经存在，只是控制了是否显示，而if则起到了流程控制的作用，只有符合条件的DOM元素才会被创建，否则不创建。
  
 比如下面的例子：
-```
+```js
 function IfCtrl($scope) {
     $scope.condition = 1;
  
@@ -307,7 +307,7 @@ function IfCtrl($scope) {
     };
 }
 ```
-```
+```html
 <div ng-controller="IfCtrl">
     <ul>
         <li ng-if="condition==1">if 1</li>
@@ -323,7 +323,7 @@ function IfCtrl($scope) {
 这个例子初始的时候，创建了三个li，其中一个被隐藏（show 2），当点击按钮，condition变成2，仍然是三个li，其中，if 1没有了，if 2创建出来了，show 1隐藏了，show 2显示了。
  
 所以，我们现在看到的是，if的节点是动态创建的。与此类似，我们还可以使用ng-switch指令：
-```
+```js
 function SwitchCtrl($scope) {
     $scope.condition = "";
  
@@ -340,7 +340,7 @@ function SwitchCtrl($scope) {
     };
 }
 ```
-```
+```html
 <div ng-controller="SwitchCtrl">
     <div ng-switch="condition">
         <div ng-switch-when="A">A</div>
@@ -361,7 +361,7 @@ function SwitchCtrl($scope) {
 如果是用Angular做开发，很可能这个就不成其为一个考点了，因为实现起来非常容易。
  
 我们刚才已经实现了一个单级列表，可以借用这段代码，做两个列表，第一个的数据变动，对第二个的数据产生过滤。
-``` 
+```js
 function RegionCtrl($scope) {
     $scope.provinceArr = ["江苏", "云南"];
     $scope.cityArr = [];
@@ -389,7 +389,7 @@ function RegionCtrl($scope) {
     };
 }
 ```
-```
+```html
 <div ng-controller="RegionCtrl">
     <ul class="list-group">
         <li ng-repeat="province in provinceArr" ng-class="{true:'list-group-item active', false: 'list-group-item'}[province==selectedProvince]" ng-click="selectProvince(province)">
@@ -406,7 +406,7 @@ function RegionCtrl($scope) {
 这段代码看起来比刚才复杂一些，其实有价值的代码就那个$watch里面的东西。这是什么意思呢？意思是，监控selectedProvince这个变量，只要它改变了，就去查询它可能造成的更新数据，然后剩下的事情就不用我们管了。
  
 如果是绑定到下拉框上，代码更简单，因为AngularJS专门作了这种考虑，ng-options就是这样的设置：
-```
+```html
 <select class="form-control col-md-6" ng-model="selectedProvince" ng-options="province for province in provinceArr"></select>
 <select class="form-control col-md-6" ng-model="selectedCity" ng-options="city for city in cityArr"></select>
 ```
@@ -436,7 +436,7 @@ function RegionCtrl($scope) {
 ##数据绑定的拓展运用
  
 现在我们学会了数据绑定，可以借助这种特性，完成一些很别致的功能。比如说，如果想在页面上用div模拟一个正弦波，只需要把波形数据生成出来，然后一个绑定就可以完成了。
-```
+```js
 $scope.staticItems = [];
  
 for (var i=0; i<720; i++) {
@@ -444,7 +444,7 @@ for (var i=0; i<720; i++) {
 }
 ```
 如果我们想让这个波形动起来，也很容易，只需要结合一个定时器，动态生成这个波形数据就可以了。为了形成滚动效果，当波形采点数目超过某个值的时候，可以把最初的点逐个拿掉，保持总的数组长度。
-```
+```js
 $scope.dynamicItems = [];
  
 var counter = 0;
@@ -466,7 +466,7 @@ function addItem() {
 addItem();
 ```
 这个例子对应的HTML代码如下：
-```
+```html
 <div ng-controller="WaveCtrl">
     <style>
         .wave-item {
@@ -484,7 +484,7 @@ addItem();
 </div>
 ```
 有时候我们经常看到一些算法可视化的项目，比如把排序算法用可视化的方式展现出来，如果使用AngularJS的数据绑定，实现这种效果可谓易如反掌：
-```
+```html
 <div ng-controller="SortCtrl">
     <style>
         .data-item {
@@ -500,7 +500,7 @@ addItem();
     </div>
 </div>
 ```
-```
+```js
 $scope.arr = [2, 4, 5, 63, 4, 5, 55, 2, 4, 43];
  
 $scope.sort = function () {
