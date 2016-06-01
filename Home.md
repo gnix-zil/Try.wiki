@@ -32,7 +32,7 @@ window.a = 1;
 作用域的相关概念，我们会在下一章里面讲述。在这里，我们只需要知道，如果在界面中绑定了未定义的某变量，当它被赋值的时候，就会自动创建到对应的作用域上去。
  
 前面我们在例子中提到的{{}}这种符号，称为插值表达式，这里面的内容将会被动态解析，也可以不使用这种方式来进行绑定，Angular另有一个ng-bind指令用于做这种事情：
-```
+```html
 <input ng-model="a"/>
 <div>{{a}}</div>
 <div ng-bind="a"></div>
@@ -40,26 +40,26 @@ window.a = 1;
 ##对模型的二次计算
  
 嗯，有时候，实际情况没有这么简单，比如说，我们可能会需要对数据作一点处理，比如，在每个表示价格的数字后面添加一个单位：
-```
+```html
 <input type="number" ng-model="price"/>
 <span>{{price + "（元）"}}</span>
 ```
 当然我们这个例子并不好，因为，其实你可以把无关的数据都放在绑定表达式的外面，就像这样：
-```
+```html
 <input type="number" ng-model="price"/>
 <span>{{price}}（元）</span>
 ```
 那么，考虑个稍微复杂一些的。我们经常会遇到，在界面上展示性别，但是数据库里面存的是0或者1，那么，总要对它作个转换。有些比较老土的做法是这样，在模型上添加额外的字段给显示用：
  
 这是原始数据：
-```
+```js
 var tom = {
     name: "Tom",
     gender: 1
 };
 ```
 被他转换之后，成了这样：
-```
+```js
 var tom = {
     name: "Tom",
     gender: 1,
@@ -67,7 +67,7 @@ var tom = {
 };
 ```
 转换函数内容如下：
-```
+```js
 if (person.gender == 0)
     person.genderText = "女";
  
@@ -75,8 +75,10 @@ if (person.gender == 1)
     person.genderText = "男";
 ```
 这样的做法虽然能够达到效果，但破坏了模型的结构，我们可以做些改变：
-```
+```html
 <div>{{formatGender(tom.gender)}}</div>
+```
+```js
 $scope.formatGender = function(gender) {
     if (gender == 0)
         return "女";
@@ -91,12 +93,14 @@ $scope.formatGender = function(gender) {
 >**注意：**这里有两个注意点。
  
 第一，在绑定表达式里面，只能使用自定义函数，不能使用原生函数。举个例子：
-```
+```html
 <div>{{Math.abs(-1)}}</div>
 ```
 这句就是有问题的，因为Angular的插值表达式机制决定了它不能使用这样的函数，它是直接用自己的解释器去解析这个字符串的，如果确实需要调用原生函数，可以用一个自定义函数作包装，在自定义函数里面可以随意使用各种原生对象，就像这样：
-```
+```html
 <div>{{abs(-1)}}</div>
+```
+```js
 $scope.abs = function(number) {
     return Math.abs(number);   
 };
@@ -106,14 +110,14 @@ $scope.abs = function(number) {
 ##数组与对象结构的绑定
  
 有时候，我们的数据并不总是这么简单，比如说，有可能会需要把一个数组的数据展示出来，这种情况下可以使用Angular的ng-repeat指令来处理，这个东西相当于一个循环，比如我们来看这段例子：
-```
+```js
 $scope.arr1 = [1, 2, 3];
  
 $scope.add = function() {
     $scope.arr1.push($scope.arr1.length + 1);
 };
 ```
-```
+```html
 <button ng-click="add()">Add Item</button>
 <ul>
     <li ng-repeat="item in arr1">{{item}}</li>
